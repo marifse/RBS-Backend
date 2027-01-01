@@ -13,26 +13,26 @@ pipeline {
         EKS_CLUSTER_UAT = 'rbs-cluster-uat'
         EKS_CLUSTER_PROD = 'rbs-cluster-prod'
 
-        ECR_DEV = '767397875096.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-dev'
-        ECR_UAT = '381492199376.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-uat'
-        ECR_PROD = '851725645532.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-prod'
+        ECR_DEV = '123456789.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-dev'
+        ECR_UAT = '123456789.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-uat'
+        ECR_PROD = '123456789.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-prod'
         
         DB_STRING_FILE_PATH = './Movies.Presentation/appsettings.json' // Update this to the file you want to modify and upload
         PROG_CS_FILE_PATH = './Movies.Presentation/Program.cs'
         
         OLD_DB_ADD = 'database.server'
-        OLD_DB_PASS = 'SuperPassword123'
+        OLD_DB_PASS = 'password'
         OLD_DB_USER = 'SA'
         OLD_DB_NAME = 'MoviesDb'
 
         
         DB_ADD_DEV = 'rbs-rbs-mssql-dev.chmui66ik6jm.us-east-1.rds.amazonaws.com'
-        DB_PASS_DEV = 'abcd1234dajdjkdks'
+        DB_PASS_DEV = 'password'
         DB_USER_DEV = 'admin'
         DB_NAME_DEV = 'MoviesDb'
         
         DB_ADD_UAT = 'database.server'                           // Need to replace the DB Server when architecture provision for uat
-        DB_PASS_UAT = 'abcd1234dajdjkdks'
+        DB_PASS_UAT = 'password'
         DB_USER_UAT = 'SA'
         DB_NAME_UAT = 'MoviesDb'
         
@@ -43,9 +43,9 @@ pipeline {
     
         OLD_FE_URL = 'http://localhost:5000'
         
-        FE_URL_DEV = 'https://fe.dev.wcsaas.com' // The new URL you want to set for dev frontend
-        FE_URL_UAT = 'https://fe.uat.wcsaas.com' // The new URL you want to set for staging frontend
-        FE_URL_PROD = 'https://fe.wcsaas.com' // The new URL you want to set for production frontend
+        FE_URL_DEV = 'https://fe.dev.example.com' // The new URL you want to set for dev frontend
+        FE_URL_UAT = 'https://fe.uat.example.com' // The new URL you want to set for staging frontend
+        FE_URL_PROD = 'https://fe.example.com' // The new URL you want to set for production frontend
     }
     
 
@@ -56,7 +56,7 @@ pipeline {
             }
             
             steps {
-                git branch: 'main', url: 'https://github.com/wcsghadm/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+                git branch: 'main', url: 'https://github.com/marifse/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
                 script {
                     sh "sed -i 's|${env.OLD_DB_ADD}|${env.DB_ADD_DEV}|g' ${env.DB_STRING_FILE_PATH}"
                     sh "sed -i 's|${env.OLD_DB_PASS}|${env.DB_PASS_DEV}|g' ${env.DB_STRING_FILE_PATH}"
@@ -74,7 +74,7 @@ pipeline {
             }
             
             steps {
-                git branch: 'uat', url: 'https://github.com/wcsghadm/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+                git branch: 'uat', url: 'https://github.com/marifse/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
                 script {
                     sh "sed -i 's|${env.OLD_DB_ADD}|${env.DB_ADD_UAT}|g' ${env.DB_STRING_FILE_PATH}"
                     sh "sed -i 's|${env.OLD_DB_PASS}|${env.DB_PASS_UAT}|g' ${env.DB_STRING_FILE_PATH}"
@@ -92,7 +92,7 @@ pipeline {
             }
             
             steps {
-                git branch: 'prod', url: 'https://github.com/wcsghadm/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+                git branch: 'prod', url: 'https://github.com/marifse/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
                 script {
                     sh "sed -i 's|${env.OLD_DB_ADD}|${env.DB_ADD_PROD}|g' ${env.DB_STRING_FILE_PATH}"
                     sh "sed -i 's|${env.OLD_DB_PASS}|${env.DB_PASS_PROD}|g' ${env.DB_STRING_FILE_PATH}"
