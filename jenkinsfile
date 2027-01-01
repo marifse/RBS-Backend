@@ -1,0 +1,245 @@
+pipeline {
+  agent any
+  triggers {
+         githubPush()
+    }
+  environment {
+        AWS_REGION = 'us-east-1'
+        CRED_DEV = 'rbs-aws-cred-dev'
+        CRED_UAT = 'rbs-aws-cred-uat'
+        CRED_PROD = 'rbs-aws-cred-prod'
+
+        EKS_CLUSTER_DEV = 'rbs-cluster-dev'
+        EKS_CLUSTER_UAT = 'rbs-cluster-uat'
+        EKS_CLUSTER_PROD = 'rbs-cluster-prod'
+
+        ECR_DEV = '767397875096.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-dev'
+        ECR_UAT = '381492199376.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-uat'
+        ECR_PROD = '851725645532.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-prod'
+        
+        DB_STRING_FILE_PATH = './Movies.Presentation/appsettings.json' // Update this to the file you want to modify and upload
+        PROG_CS_FILE_PATH = './Movies.Presentation/Program.cs'
+        
+        OLD_DB_ADD = 'database.server'
+        OLD_DB_PASS = 'SuperPassword123'
+        OLD_DB_USER = 'SA'
+        OLD_DB_NAME = 'MoviesDb'
+
+        
+        DB_ADD_DEV = 'rbs-rbs-mssql-dev.chmui66ik6jm.us-east-1.rds.amazonaws.com'
+        DB_PASS_DEV = 'abcd1234dajdjkdks'
+        DB_USER_DEV = 'admin'
+        DB_NAME_DEV = 'MoviesDb'
+        
+        DB_ADD_UAT = 'database.server'                           // Need to replace the DB Server when architecture provision for uat
+        DB_PASS_UAT = 'abcd1234dajdjkdks'
+        DB_USER_UAT = 'SA'
+        DB_NAME_UAT = 'MoviesDb'
+        
+        DB_ADD_PROD = 'database.server'                          // Need to replace the DB Server when architecture provision for Prod
+        DB_PASS_PROD = credentials('db_password_prod')
+        DB_USER_PROD = 'SA'
+        DB_NAME_PROD = 'MoviesDb'
+    
+        OLD_FE_URL = 'http://localhost:5000'
+        
+        FE_URL_DEV = 'https://fe.dev.wcsaas.com' // The new URL you want to set for dev frontend
+        FE_URL_UAT = 'https://fe.uat.wcsaas.com' // The new URL you want to set for staging frontend
+        FE_URL_PROD = 'https://fe.wcsaas.com' // The new URL you want to set for production frontend
+    }
+    
+
+  stages {
+    stage("Build Docker Image Dev") {
+            when {
+                expression {env.GIT_BRANCH == 'origin/main'}
+            }
+            
+            steps {
+                git branch: 'main', url: 'https://github.com/wcsghadm/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+                script {
+                    sh "sed -i 's|${env.OLD_DB_ADD}|${env.DB_ADD_DEV}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_PASS}|${env.DB_PASS_DEV}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_USER}|${env.DB_USER_DEV}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_NAME}|${env.DB_NAME_DEV}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_FE_URL}|${env.FE_URL_DEV}|g' ${env.PROG_CS_FILE_PATH}"
+                    sh "cat ${env.DB_STRING_FILE_PATH}"
+                    sh "docker build -t ${env.ECR_DEV}:latest -f Movies.Presentation/Dockerfile ."
+                }
+            }
+        }
+    stage("Build Docker Image UAT") {
+            when {
+                expression {env.GIT_BRANCH == 'origin/uat'}
+            }
+            
+            steps {
+                git branch: 'uat', url: 'https://github.com/wcsghadm/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+                script {
+                    sh "sed -i 's|${env.OLD_DB_ADD}|${env.DB_ADD_UAT}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_PASS}|${env.DB_PASS_UAT}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_USER}|${env.DB_USER_UAT}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_NAME}|${env.DB_NAME_UAT}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_FE_URL}|${env.FE_URL_UAT}|g' ${env.PROG_CS_FILE_PATH}"
+                    sh "cat ${env.DB_STRING_FILE_PATH}"
+                    sh "docker build -t ${env.ECR_UAT}:latest -f Movies.Presentation/Dockerfile ."
+                }
+            }
+        }
+    stage("Build Docker Image Prod") {
+            when {
+                expression {env.GIT_BRANCH == 'origin/prod'}
+            }
+            
+            steps {
+                git branch: 'prod', url: 'https://github.com/wcsghadm/RBS-Backend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+                script {
+                    sh "sed -i 's|${env.OLD_DB_ADD}|${env.DB_ADD_PROD}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_PASS}|${env.DB_PASS_PROD}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_USER}|${env.DB_USER_PROD}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_DB_NAME}|${env.DB_NAME_PROD}|g' ${env.DB_STRING_FILE_PATH}"
+                    sh "sed -i 's|${env.OLD_FE_URL}|${env.FE_URL_PROD}|g' ${env.PROG_CS_FILE_PATH}"
+                    sh "cat ${env.DB_STRING_FILE_PATH}"
+                    sh "docker build -t ${env.ECR_PROD}:latest -f Movies.Presentation/Dockerfile ."
+                }
+            }
+        }
+        
+
+    stage('Push Docker Image to ECR DEV') {
+            when {
+                expression {env.GIT_BRANCH == 'origin/main'}
+
+            }
+            steps {
+                script {
+                  withCredentials([usernamePassword(credentialsId: 'rbs-aws-cred-dev-up', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                        // Login to ECR
+                        sh "aws ecr get-login-password --region ${env.AWS_REGION} | docker login --username AWS --password-stdin ${env.ECR_DEV}"
+
+                        // Tag Docker image
+                        //sh "docker tag ${env.ECR_REPO}:latest ${URL_REGISTRY}/$ECR_REPO:latest"
+
+                        // Push Docker image to ECR
+                        sh "docker push ${env.ECR_DEV}:latest"
+                    }
+                  }
+                  
+              }
+
+            }
+      stage('Push Docker Image to ECR UAT') {
+            when {
+                expression {env.GIT_BRANCH == 'origin/uat'}
+
+            }
+            steps {
+                script {
+                  withCredentials([usernamePassword(credentialsId: 'rbs-aws-cred-uat-up', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                        // Login to ECR
+                        sh "aws ecr get-login-password --region ${env.AWS_REGION} | docker login --username AWS --password-stdin ${env.ECR_UAT}"
+
+                        // Tag Docker image
+                        //sh "docker tag ${env.ECR_REPO}:latest ${URL_REGISTRY}/$ECR_REPO:latest"
+
+                        // Push Docker image to ECR
+                        sh "docker push ${env.ECR_UAT}:latest"
+                    }
+                  }
+                  
+              }
+
+            }
+      stage('Push Docker Image to ECR Prod') {
+            when {
+                expression {env.GIT_BRANCH == 'origin/prod'}
+
+            }
+            steps {
+                script {
+                  withCredentials([usernamePassword(credentialsId: 'rbs-aws-cred-prod-up', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                        // Login to ECR
+                        sh "aws ecr get-login-password --region ${env.AWS_REGION} | docker login --username AWS --password-stdin ${env.ECR_PROD}"
+
+                        // Tag Docker image
+                        //sh "docker tag ${env.ECR_REPO}:latest ${URL_REGISTRY}/$ECR_REPO:latest"
+
+                        // Push Docker image to ECR
+                        sh "docker push ${env.ECR_PROD}:latest"
+                    }
+                  }
+                  
+              }
+            }
+         
+     stage('Deploying to EKS DEV') {
+        when {
+                expression {env.GIT_BRANCH == 'origin/main'}
+            }
+        environment {
+                AWS_REGION = "${AWS_REGION}"
+                ECR_URL = "${ECR_DEV}"
+                EKS_CLUSTER = "${EKS_CLUSTER_DEV}"
+                AWS_CREDENTIALS_ID = "${CRED_DEV}"
+            }
+      steps {
+        deploytoEKS()
+      }
+    }
+    stage('Deploying to EKS UAT') {
+        when {
+                expression {env.GIT_BRANCH == 'origin/uat'}
+            }
+        environment {
+                AWS_REGION = "${AWS_REGION}"
+                ECR_URL = "${ECR_UAT}"
+                EKS_CLUSTER = "${EKS_CLUSTER_UAT}"
+                AWS_CREDENTIALS_ID = "${CRED_UAT}"
+            }
+      steps {
+        deploytoEKS()
+      }
+    }
+    stage('Deploying to EKS Prod') {
+        when {
+                expression {env.GIT_BRANCH == 'origin/prod'}
+            }
+        environment {
+                AWS_REGION = "${AWS_REGION}"
+                ECR_URL = "${ECR_PROD}"
+                EKS_CLUSTER = "${EKS_CLUSTER_PROD}"
+                AWS_CREDENTIALS_ID = "${CRED_PROD}"
+            }
+      steps {
+        deploytoEKS()
+      }
+    }
+
+  }
+  post {
+        always {
+            echo 'Deleting all local images'
+            sh 'docker image prune -af'
+             echo 'Pipeline finished.'
+        }
+        success {
+            echo 'Pipeline succeeded.'
+        }
+        failure {
+            echo 'Pipeline failed.'
+        }
+    }
+}
+
+def deploytoEKS(){
+  withAWS(region: env.AWS_REGION, credentials: env.AWS_CREDENTIALS_ID){
+    sh """
+        aws eks update-kubeconfig --name ${env.EKS_CLUSTER} --region ${env.AWS_REGION}
+        sed -i 's|${env.ECR_DEV}|${env.ECR_URL}|g' ./deployment-app.yml
+        cat ./deployment-app.yml
+        kubectl get ns
+        kubectl apply -f deployment-app.yml
+        kubectl apply -f service-app.yml
+     """
+  }
+}
